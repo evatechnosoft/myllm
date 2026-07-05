@@ -1,22 +1,41 @@
 // Gözlük Asistanı — kamera, ses ve AI etkileşimi
+// İki ürün katmanını simüle eder:
+//   "display"   → ekranlı gözlük (Haean / Ray-Ban Display): tam görsel HUD + altyazı
+//   "screenless"→ ekransız gözlük (Jinju / Ray-Ban Gen 2): görsel katman solar, yanıt sesle
 
 const video = document.getElementById("camera");
 const canvas = document.getElementById("frame");
 const hud = document.getElementById("hud");
 const hudStatus = document.getElementById("hud-status");
 const hudText = document.getElementById("hud-text");
+const caption = document.getElementById("caption");
+const captionText = document.getElementById("caption-text");
 const noCamera = document.getElementById("no-camera");
+const sbMode = document.getElementById("sb-mode");
+const sbRec = document.getElementById("sb-rec");
+const sbClock = document.getElementById("sb-clock");
 const btnDescribe = document.getElementById("btn-describe");
 const btnMic = document.getElementById("btn-mic");
 const btnTranslate = document.getElementById("btn-translate");
+const btnMode = document.getElementById("btn-mode");
 const btnTts = document.getElementById("btn-tts");
 const textForm = document.getElementById("text-form");
 const textInput = document.getElementById("text-input");
 
 const MAX_EDGE = 1024; // uzun kenar sınırı — token maliyetini düşürür
 let ttsEnabled = true;
+let displayMode = true; // true = ekranlı (Display/Haean), false = ekransız (AI/Jinju)
 let busy = false;
 const history = []; // {role, content} — yalnızca metin turları
+
+// --- Gözlük HUD saati ---
+function tickClock() {
+  const now = new Date();
+  sbClock.textContent =
+    String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+}
+tickClock();
+setInterval(tickClock, 10000);
 
 // --- Kamera ---
 async function startCamera() {
@@ -43,11 +62,21 @@ function captureFrame() {
   return canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
 }
 
-// --- HUD ---
+// --- HUD / altyazı ---
 function showHud(status, text) {
   hud.hidden = false;
   hudStatus.textContent = status;
   hudText.textContent = text;
+}
+
+function showCaption(text) {
+  // Altyazı bandı yalnızca ekranlı modda ve çeviri yanıtlarında belirir
+  if (!displayMode) {
+    caption.hidden = true;
+    return;
+  }
+  caption.hidden = false;
+  captionText.textContent = text;
 }
 
 // --- TTS ---
@@ -59,6 +88,24 @@ function speak(text) {
   speechSynthesis.speak(utter);
 }
 
+// --- Mod anahtarı: ekranlı ↔ ekransız ---
+function applyMode() {
+  document.body.dataset.mode = displayMode ? "display" : "screenless";
+  sbMode.textContent = displayMode ? "DISPLAY" : "AI";
+  btnMode.textContent = displayMode ? "🕶️ Ekranlı" : "🔇 Ekransız";
+  if (!displayMode) caption.hidden = true;
+}
+btnMode.addEventListener("click", () => {
+  displayMode = !displayMode;
+  applyMode();
+  showHud(
+    "MOD",
+    displayMode
+      ? "Ekranlı gözlük (Haean / Ray-Ban Display): yanıtlar camda görünür."
+      : "Ekransız gözlük (Jinju / Ray-Ban Gen 2): yanıtlar öncelikle sesle verilir.",
+  );
+});
+
 // --- AI çağrısı ---
 async function analyze(mode, question) {
   if (busy) return;
@@ -69,7 +116,9 @@ async function analyze(mode, question) {
   }
   busy = true;
   setButtonsDisabled(true);
+  sbRec.hidden = !displayMode;
   showHud("ANALİZ EDİLİYOR…", question || "");
+  caption.hidden = true;
 
   try {
     const res = await fetch("/api/analyze", {
@@ -82,8 +131,9 @@ async function analyze(mode, question) {
       throw new Error(data.detail || `Sunucu hatası (${res.status})`);
     }
     showHud("ASİSTAN", data.answer);
+    // Çeviri sonucu, ekranlı modda altyazı bandında da gösterilir
+    if (mode === "translate") showCaption(data.answer);
     speak(data.answer);
-    // Bağlam: yalnızca metin olarak sakla, son 6 turla sınırla
     history.push({ role: "user", content: data.question });
     history.push({ role: "assistant", content: data.answer });
     while (history.length > 12) history.shift();
@@ -91,6 +141,7 @@ async function analyze(mode, question) {
     showHud("HATA", err.message);
   } finally {
     busy = false;
+    sbRec.hidden = true;
     setButtonsDisabled(false);
   }
 }
@@ -133,7 +184,6 @@ if (SpeechRecognition) {
     recognition.start();
   });
 } else {
-  // Tarayıcı ses tanımayı desteklemiyor → yazılı giriş göster
   btnMic.hidden = true;
   textForm.hidden = false;
 }
@@ -156,5 +206,6 @@ btnTts.addEventListener("click", () => {
   if (!ttsEnabled) speechSynthesis.cancel();
 });
 
+applyMode();
 startCamera();
 showHud("HAZIR", "Bir mod seçin: sahneyi tarif et, sesli soru sor veya metin çevir.");

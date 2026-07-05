@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👓</text></svg>">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-mode="display">
   <video id="camera" autoplay playsinline muted></video>
   <canvas id="frame" hidden></canvas>
 
@@ -16,16 +16,34 @@
     <p class="hint">Kamera izni verin ve sayfayı HTTPS veya localhost üzerinden açın.</p>
   </div>
 
-  <!-- Gözlük ekranı simülasyonu: sağ-alt HUD paneli -->
+  <!-- Gözlük ekranı simülasyonu (Haean / Ray-Ban Display) -->
+  <!-- Üst durum çubuğu: her zaman görünen HUD katmanı -->
+  <div id="status-bar" class="status-bar">
+    <span id="sb-mode" class="sb-mode">DISPLAY</span>
+    <span class="sb-spacer"></span>
+    <span id="sb-rec" class="sb-rec" hidden>● ANALİZ</span>
+    <span id="sb-signal" class="sb-item">◇ Gemini</span>
+    <span id="sb-battery" class="sb-item">🔋 82%</span>
+    <span id="sb-clock" class="sb-item">--:--</span>
+  </div>
+
+  <!-- Sağ-alt bilgi kartı: yanıtların gözlük camında belirdiği yer -->
   <div id="hud" class="hud" hidden>
     <div id="hud-status" class="hud-status"></div>
     <div id="hud-text" class="hud-text"></div>
+  </div>
+
+  <!-- Alt-orta canlı çeviri altyazı bandı (Display/Haean'ın canlı çeviri modu) -->
+  <div id="caption" class="caption" hidden>
+    <span class="caption-tag">ÇEVİRİ</span>
+    <span id="caption-text" class="caption-text"></span>
   </div>
 
   <div class="toolbar">
     <button id="btn-describe" class="btn" title="Sahneyi tarif et">👁️ Ne görüyorum?</button>
     <button id="btn-mic" class="btn" title="Sesli soru sor">🎤 Sor</button>
     <button id="btn-translate" class="btn" title="Görüntüdeki metni çevir">🌐 Çevir</button>
+    <button id="btn-mode" class="btn btn-mode" title="Ekranlı / Ekransız gözlük deneyimi">🕶️ Ekranlı</button>
     <button id="btn-tts" class="btn btn-toggle" title="Sesli yanıt aç/kapat">🔊</button>
   </div>
 

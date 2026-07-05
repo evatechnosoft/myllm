@@ -31,7 +31,19 @@ Ekran overlay ("gözlük HUD simülasyonu") + sesli yanıt (TTS)
 - **👁️ Ne görüyorum?** — Kameradaki sahneyi 1-3 cümleyle tarif eder.
 - **🎤 Sesli soru** — Mikrofonla Türkçe soru sorarsınız ("bu hangi bitki?", "şu tabelada ne yazıyor?"), görüntüyle birlikte AI'ya gider, yanıt hem ekranda gösterilir hem seslendirilir. (Ses tanıma desteklenmeyen tarayıcıda yazılı giriş alanı açılır.)
 - **🌐 Çevir** — Görüntüdeki yazılı metni bulup Türkçeye çevirir (gözlüğün canlı çeviri özelliğinin kare-bazlı hali).
+- **🕶️ Ekranlı ↔ 🔇 Ekransız mod** — İki ürün katmanını yan yana simüle eder (aşağıya bakın).
 - Kısa sohbet bağlamı korunur (son 6 tur), böylece "peki bu ne kadar eder?" gibi takip soruları çalışır.
+
+### Ekranlı vs Ekransız mod — iki gözlük katmanının simülasyonu
+
+Alt çubuktaki mod düğmesi, piyasadaki iki farklı akıllı gözlük katmanını temsil eder:
+
+| Mod | Gerçek karşılığı | Prototipte ne olur |
+|---|---|---|
+| **🕶️ Ekranlı (Display)** | Ray-Ban Display (~$799) / Samsung Haean (2027, $600–900) | Üst durum çubuğu (saat, pil, Gemini/AI, ● ANALİZ), sağ-alt bilgi kartı ve alt-orta **canlı çeviri altyazı bandı** aktif — yanıtlar camda görünür. |
+| **🔇 Ekransız (AI)** | Ray-Ban Gen 2 (~$379) / Samsung Jinju (2026, $379–499) | Görsel katman solar/kaybolur; durum çubuğu minimuma iner, altyazı kapanır — yanıt **öncelikle sesle** verilir (gerçek ekransız gözlüklerdeki gibi). |
+
+Böylece aynı yazılım zinciriyle hem ~$799'luk ekranlı deneyimi hem ~$379'luk ekransız deneyimi tek ekranda gösterebiliyorsunuz.
 
 ## Kurulum
 
