@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Gözlük Asistanı — myllm</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👓</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <video id="camera" autoplay playsinline muted></video>
+  <canvas id="frame" hidden></canvas>
+
+  <div id="no-camera" class="overlay-message" hidden>
+    <p>Kameraya erişilemedi.</p>
+    <p class="hint">Kamera izni verin ve sayfayı HTTPS veya localhost üzerinden açın.</p>
+  </div>
+
+  <!-- Gözlük ekranı simülasyonu: sağ-alt HUD paneli -->
+  <div id="hud" class="hud" hidden>
+    <div id="hud-status" class="hud-status"></div>
+    <div id="hud-text" class="hud-text"></div>
+  </div>
+
+  <div class="toolbar">
+    <button id="btn-describe" class="btn" title="Sahneyi tarif et">👁️ Ne görüyorum?</button>
+    <button id="btn-mic" class="btn" title="Sesli soru sor">🎤 Sor</button>
+    <button id="btn-translate" class="btn" title="Görüntüdeki metni çevir">🌐 Çevir</button>
+    <button id="btn-tts" class="btn btn-toggle" title="Sesli yanıt aç/kapat">🔊</button>
+  </div>
+
+  <form id="text-form" class="text-form" hidden>
+    <input id="text-input" type="text" placeholder="Görüntü hakkında soru yazın..." autocomplete="off">
+    <button type="submit" class="btn">Gönder</button>
+  </form>
+
+  <script src="/app.js"></script>
+</body>
+</html>
